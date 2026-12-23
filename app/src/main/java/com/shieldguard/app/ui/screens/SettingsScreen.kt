@@ -72,7 +72,7 @@ fun SettingsScreen(
         Button(onClick = { viewModel.saveApiKey(apiKeyInput); apiKeyInput = "" }) {
             Text("Save Key Securely")
         }
-        OutlinedButton(onClick = { viewModel.clearHistory() }) { Text("Clear Scan History") }
+        OutlinedButton(onClick = { viewModel.updateSchedule(context, "OFF") }) { Text("No Schedule") }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onOpenPrivacy) { Text("Privacy Policy") }
             OutlinedButton(onClick = onOpenAbout) { Text("Limitations") }
