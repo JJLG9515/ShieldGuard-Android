@@ -48,7 +48,7 @@ fun SettingsScreen(
             OutlinedButton(onClick = { viewModel.updateTheme("SYSTEM") }) { Text("System") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { viewModel.updateSchedule("OFF") }) { Text("No Schedule") }
+            OutlinedButton(onClick = { viewModel.updateSchedule(context, "OFF") }) { Text("No Schedule") }
             OutlinedButton(onClick = { viewModel.updateSchedule(context, "DAILY") }) { Text("Daily") }
             OutlinedButton(onClick = { viewModel.updateSchedule(context, "WEEKLY") }) { Text("Weekly") }
         }
