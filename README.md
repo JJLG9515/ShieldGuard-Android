@@ -1,19 +1,21 @@
-# ShieldGuard — Privacy-First Android Security App
+# ShieldGuard v2.0 — Privacy-First Android Security Suite
 
-ShieldGuard is a Kotlin / Jetpack Compose / Material 3 Android application designed to help users audit installed apps, detect evidence-based spyware and suspicious capability indicators, inspect local APK files, and review device hardening posture strictly within official Android APIs.
+ShieldGuard v2.0 is a lightweight, ad-free Kotlin / Jetpack Compose / Material 3 Android application inspired by the strongest real-world mobile security pillars:
 
-## Architecture
-
-- `ui/` — Jetpack Compose Material 3 screens (`Dashboard`, `Scan`, `ScanResults`, `AppDetails`, `Tools`, `PrivacyPermissions`, `Settings`, `AboutLimitations`), navigation, theme, and `MainViewModel`.
-- `domain/` — Immutable models and `ScanRepository` interface.
-- `scanner/` — Pure heuristic engine (`HeuristicRules`, `AppScannerEngine`), `DeviceSecurityInspector`, and SAF-based `ApkFileScanner`.
-- `security/` — App-private `QuarantineManager`, `EncryptedSharedPreferences` `SecureKeyStore`, opt-in hash-only `VirusTotalHashClient`, and read-only `RootIndicatorChecker`.
-- `data/` — Room `ShieldGuardDatabase`, Jetpack `SettingsDataStore`, and `ScanRepositoryImpl`.
-- `worker/` — User-configured, battery-aware `ScheduledScanWorker`.
-- `utils/` — Streaming SHA-256 helper and safe Android Settings intent launcher.
+- **Pre-Install APK Deep Scanner**: Inspects standalone `.apk` files **before** installation via Android Storage Access Framework + `PackageManager.getPackageArchiveInfo()`, extracting internal package name, version, requested dangerous permissions, cleartext flag, signing certificate SHA-256 fingerprint, and file SHA-256 hash.
+- **Dual-Engine Spyware & Hidden App Detector**:
+  - **Engine A (Behavioral & Privilege)**: Flags Accessibility, Device Admin, Notification Listener (OTP risk), Screen Overlay, dropper permissions, VPN capabilities, and SMS+camera/mic/location combos.
+  - **Engine B (Stealth & Anomaly)**: Flags apps with no launcher icon, obfuscated/random package names, unknown/sideloaded installer origins, and double-extension/dropper APK lures.
+- **Web, Link & QR Anti-Scam Shield**: Offline analyzer for URLs, shorteners (`bit.ly`, `tinyurl`), punycode (`xn--`), direct `.apk` downloads, open/WEP `WIFI:` QR codes, `SMSTO:` / `TEL:` QR lures, and Spanish/English scam terms. Supports **zero-permission camera QR scanning** via Google Play Services Code Scanner and receiving shared links directly from WhatsApp, SMS, or Chrome (`ACTION_SEND`).
+- **Lightweight & Battery-Friendly**: Zero bloated signature databases on disk, zero ads, zero third-party trackers, optional Wi-Fi-only battery-aware WorkManager scans, and optional opt-in hash-only VirusTotal lookup (never uploads APKs or app lists).
+- **Full ES / EN Bilingual UI**: Instant runtime Spanish and English switching with Material 3 Light / Dark themes and a custom vector adaptive launcher icon.
 
 ## Build Instructions
 
+### Option A — GitHub Actions (Included)
+Push this repository to GitHub. The included `.github/workflows/build-apk.yml` automatically runs `gradle testDebugUnitTest` and `gradle assembleDebug` and uploads **ShieldGuard-v2-debug-apk** under the Actions tab.
+
+### Option B — Android Studio
 1. Open this project root in Android Studio Ladybug (or newer) with JDK 17.
 2. Sync Gradle (AGP 8.7.3, Kotlin 2.0.21, compileSdk 35, minSdk 26).
 3. Run unit tests: `./gradlew testDebugUnitTest`.

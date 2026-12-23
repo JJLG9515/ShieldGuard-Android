@@ -2,6 +2,8 @@ package com.shieldguard.app.domain.model
 
 enum class RiskLevel { LOW, MEDIUM, HIGH }
 enum class ConfidenceLevel { LOW, MEDIUM, HIGH }
+enum class DetectionEngine { ENGINE_A_BEHAVIORAL, ENGINE_B_STEALTH }
+enum class QrPayloadType { URL, WIFI_QR, SMS_QR, TEL_QR, URI_SCHEME }
 
 enum class InstallerSource {
     PLAY_STORE,
@@ -41,6 +43,7 @@ data class HeuristicFinding(
     val weight: Int,
     val severity: RiskLevel,
     val confidence: ConfidenceLevel,
+    val engine: DetectionEngine = DetectionEngine.ENGINE_A_BEHAVIORAL,
     val settingsAction: String? = null
 )
 
@@ -51,7 +54,19 @@ data class AppRiskResult(
     val confidence: ConfidenceLevel,
     val findings: List<HeuristicFinding>,
     val recommendedActions: List<String>,
-    val isQuarantined: Boolean = false
+    val isQuarantined: Boolean = false,
+    val behavioralHits: Int = 0,
+    val stealthHits: Int = 0,
+    val isHiddenApp: Boolean = false
+)
+
+data class LinkQrAnalysisResult(
+    val rawInput: String,
+    val payloadType: QrPayloadType,
+    val riskScore: Int,
+    val riskLevel: RiskLevel,
+    val reasons: List<String>,
+    val safeSummary: String
 )
 
 data class DeviceSecurityStatus(
@@ -68,6 +83,8 @@ data class DeviceSecurityStatus(
     val isWifiConnected: Boolean,
     val isVpnActive: Boolean,
     val hasCaptivePortal: Boolean,
+    val isPrivateDnsActive: Boolean = false,
+    val privateDnsServer: String? = null,
     val dangerousPermissionsTotal: Int
 )
 
@@ -85,8 +102,9 @@ data class ScanSummary(
 
 data class UserSettings(
     val themeMode: String = "SYSTEM",
-    val languageTag: String = "en",
+    val languageTag: String = "es",
     val scheduledScanInterval: String = "OFF",
+    val scanWifiOnly: Boolean = true,
     val cloudLookupEnabled: Boolean = false,
     val cloudConsentAccepted: Boolean = false,
     val showSystemApps: Boolean = false

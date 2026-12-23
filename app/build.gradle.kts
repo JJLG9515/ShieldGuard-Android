@@ -13,8 +13,8 @@ android {
         applicationId = "com.shieldguard.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -82,6 +82,9 @@ dependencies {
 
     // Encrypted storage for optional user-supplied VirusTotal API key
     implementation(libs.androidx.security.crypto)
+
+    // Zero-permission Google Code Scanner for QR anti-phishing checks (no CAMERA permission needed)
+    implementation(libs.play.services.code.scanner)
 
     implementation(libs.kotlinx.coroutines.android)
 

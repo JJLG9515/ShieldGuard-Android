@@ -13,6 +13,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,17 +29,19 @@ import com.shieldguard.app.ui.screens.ScanResultsScreen
 import com.shieldguard.app.ui.screens.ScanScreen
 import com.shieldguard.app.ui.screens.SettingsScreen
 import com.shieldguard.app.ui.screens.ToolsScreen
+import com.shieldguard.app.ui.theme.LocalUiStrings
+import com.shieldguard.app.ui.theme.ShieldGuardTheme
 import com.shieldguard.app.ui.viewmodel.MainViewModel
 
-sealed class Screen(val route: String, val label: String) {
-    data object Dashboard : Screen("dashboard", "Dashboard")
-    data object Scan : Screen("scan", "Scan")
-    data object Results : Screen("results", "Results")
-    data object AppDetails : Screen("app_details", "App Details")
-    data object Tools : Screen("tools", "Tools")
-    data object Privacy : Screen("privacy", "Privacy")
-    data object Settings : Screen("settings", "Settings")
-    data object About : Screen("about", "About")
+sealed class Screen(val route: String) {
+    data object Dashboard : Screen("dashboard")
+    data object Scan : Screen("scan")
+    data object Results : Screen("results")
+    data object AppDetails : Screen("app_details")
+    data object Tools : Screen("tools")
+    data object Privacy : Screen("privacy")
+    data object Settings : Screen("settings")
+    data object About : Screen("about")
 }
 
 @Composable
@@ -48,84 +51,124 @@ fun ShieldGuardNavHost(viewModel: MainViewModel) {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
 
-    val bottomItems = listOf(
-        Triple(Screen.Dashboard, Icons.Filled.Dashboard, "Dashboard"),
-        Triple(Screen.Scan, Icons.Filled.Security, "Scan"),
-        Triple(Screen.Results, Icons.Filled.List, "Results"),
-        Triple(Screen.Tools, Icons.Filled.Build, "Tools"),
-        Triple(Screen.Settings, Icons.Filled.Settings, "Settings")
-    )
+    // Jump straight to Tools -> Link & QR Shield when user shares a link from WhatsApp/SMS/Chrome
+    LaunchedEffect(uiState.pendingSharedPayload) {
+        if (!uiState.pendingSharedPayload.isNullOrBlank()) {
+            navController.navigate(Screen.Tools.route) { launchSingleTop = true }
+        }
+    }
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                bottomItems.forEach { (screen, icon, label) ->
-                    NavigationBarItem(
-                        selected = currentRoute == screen.route,
-                        onClick = { navController.navigate(screen.route) { launchSingleTop = true } },
-                        icon = { Icon(icon, contentDescription = label) },
-                        label = { Text(label) }
-                    )
+    val isDark = when (uiState.settings.themeMode) {
+        "DARK" -> true
+        "LIGHT" -> false
+        else -> androidx.compose.foundation.isSystemInDarkTheme()
+    }
+
+    ShieldGuardTheme(darkTheme = isDark, languageTag = uiState.settings.languageTag) {
+        val strings = LocalUiStrings.current
+        val bottomItems = listOf(
+            Triple(Screen.Dashboard, Icons.Filled.Dashboard, strings.navDashboard),
+            Triple(Screen.Scan, Icons.Filled.Security, strings.navScan),
+            Triple(Screen.Results, Icons.Filled.List, strings.navResults),
+            Triple(Screen.Tools, Icons.Filled.Build, strings.navTools),
+            Triple(Screen.Settings, Icons.Filled.Settings, strings.navSettings)
+        )
+
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    bottomItems.forEach { (screen, icon, label) ->
+                        NavigationBarItem(
+                            selected = currentRoute == screen.route,
+                            onClick = { navController.navigate(screen.route) { launchSingleTop = true } },
+                            icon = { Icon(icon, contentDescription = label) },
+                            label = { Text(label) }
+                        )
+                    }
                 }
             }
-        }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Screen.Dashboard.route,
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            composable(Screen.Dashboard.route) {
-                DashboardScreen(
-                    uiState = uiState,
-                    onQuickScan = {
-                        viewModel.runScan(includeSystemApps = false)
-                        navController.navigate(Screen.Results.route)
-                    },
-                    onOpenTools = { navController.navigate(Screen.Tools.route) },
-                    onOpenPrivacy = { navController.navigate(Screen.Privacy.route) },
-                    onOpenAbout = { navController.navigate(Screen.About.route) }
-                )
-            }
-            composable(Screen.Scan.route) {
-                ScanScreen(
-                    uiState = uiState,
-                    onStartScan = { includeSys -> viewModel.runScan(includeSys) },
-                    onPickApk = { uri -> viewModel.inspectApkUri(uri) },
-                    onQuarantineApk = { uri, name -> viewModel.quarantineApkUri(uri, name) }
-                )
-            }
-            composable(Screen.Results.route) {
-                ScanResultsScreen(
-                    results = uiState.results,
-                    onSelectApp = { app ->
-                        viewModel.selectApp(app)
-                        navController.navigate(Screen.AppDetails.route)
-                    }
-                )
-            }
-            composable(Screen.AppDetails.route) {
-                AppDetailsScreen(
-                    result = uiState.selectedApp,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable(Screen.Tools.route) {
-                ToolsScreen(results = uiState.results, deviceStatus = uiState.deviceStatus)
-            }
-            composable(Screen.Privacy.route) {
-                PrivacyPermissionsScreen(onBack = { navController.popBackStack() })
-            }
-            composable(Screen.Settings.route) {
-                SettingsScreen(
-                    viewModel = viewModel,
-                    settings = uiState.settings,
-                    onOpenPrivacy = { navController.navigate(Screen.Privacy.route) },
-                    onOpenAbout = { navController.navigate(Screen.About.route) }
-                )
-            }
-            composable(Screen.About.route) {
-                AboutLimitationsScreen(onBack = { navController.popBackStack() })
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = Screen.Dashboard.route,
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                composable(Screen.Dashboard.route) {
+                    DashboardScreen(
+                        uiState = uiState,
+                        onQuickScan = {
+                            viewModel.runScan(includeSystemApps = false)
+                            navController.navigate(Screen.Results.route)
+                        },
+                        onOpenApkScan = { navController.navigate(Screen.Scan.route) },
+                        onOpenToolsTab = { tabIndex ->
+                            viewModel.requestToolsTab(tabIndex)
+                            navController.navigate(Screen.Tools.route)
+                        },
+                        onSelectApp = { app ->
+                            viewModel.selectApp(app)
+                            navController.navigate(Screen.AppDetails.route)
+                        },
+                        onOpenPrivacy = { navController.navigate(Screen.Privacy.route) },
+                        onOpenAbout = { navController.navigate(Screen.About.route) }
+                    )
+                }
+                composable(Screen.Scan.route) {
+                    ScanScreen(
+                        uiState = uiState,
+                        onStartScan = { includeSys -> viewModel.runScan(includeSys) },
+                        onPickApk = { uri -> viewModel.inspectApkUri(uri) },
+                        onQuarantineApk = { uri, name -> viewModel.quarantineApkUri(uri, name) },
+                        onDeleteQuarantined = { name -> viewModel.deleteQuarantinedFile(name) },
+                        onCheckVirusTotal = { sha -> viewModel.lookupSha256InVirusTotal(sha) },
+                        onOpenResults = { navController.navigate(Screen.Results.route) }
+                    )
+                }
+                composable(Screen.Results.route) {
+                    ScanResultsScreen(
+                        results = uiState.results,
+                        scanHistory = uiState.scanHistory,
+                        onSelectApp = { app ->
+                            viewModel.selectApp(app)
+                            navController.navigate(Screen.AppDetails.route)
+                        }
+                    )
+                }
+                composable(Screen.AppDetails.route) {
+                    AppDetailsScreen(
+                        result = uiState.selectedApp,
+                        vtResult = uiState.vtResult,
+                        isVtLoading = uiState.isVtLoading,
+                        onCheckVirusTotal = { sha -> viewModel.lookupSha256InVirusTotal(sha) },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable(Screen.Tools.route) {
+                    ToolsScreen(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        onSelectApp = { app ->
+                            viewModel.selectApp(app)
+                            navController.navigate(Screen.AppDetails.route)
+                        }
+                    )
+                }
+                composable(Screen.Privacy.route) {
+                    PrivacyPermissionsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.Settings.route) {
+                    SettingsScreen(
+                        viewModel = viewModel,
+                        settings = uiState.settings,
+                        hasApiKey = uiState.hasApiKey,
+                        statusMessage = uiState.statusMessage,
+                        onOpenPrivacy = { navController.navigate(Screen.Privacy.route) },
+                        onOpenAbout = { navController.navigate(Screen.About.route) }
+                    )
+                }
+                composable(Screen.About.route) {
+                    AboutLimitationsScreen(onBack = { navController.popBackStack() })
+                }
             }
         }
     }

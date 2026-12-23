@@ -18,8 +18,9 @@ class SettingsDataStore(private val context: Context) {
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
             themeMode = prefs[KEY_THEME] ?: "SYSTEM",
-            languageTag = prefs[KEY_LANGUAGE] ?: "en",
+            languageTag = prefs[KEY_LANGUAGE] ?: "es",
             scheduledScanInterval = prefs[KEY_SCHEDULE] ?: "OFF",
+            scanWifiOnly = prefs[KEY_WIFI_ONLY] ?: true,
             cloudLookupEnabled = prefs[KEY_CLOUD_ENABLED] ?: false,
             cloudConsentAccepted = prefs[KEY_CLOUD_CONSENT] ?: false,
             showSystemApps = prefs[KEY_SHOW_SYSTEM] ?: false
@@ -38,6 +39,10 @@ class SettingsDataStore(private val context: Context) {
         context.dataStore.edit { it[KEY_SCHEDULE] = interval }
     }
 
+    suspend fun updateScanWifiOnly(wifiOnly: Boolean) {
+        context.dataStore.edit { it[KEY_WIFI_ONLY] = wifiOnly }
+    }
+
     suspend fun updateCloudConsent(accepted: Boolean, enabled: Boolean) {
         context.dataStore.edit {
             it[KEY_CLOUD_CONSENT] = accepted
@@ -53,6 +58,7 @@ class SettingsDataStore(private val context: Context) {
         private val KEY_THEME = stringPreferencesKey("theme_mode")
         private val KEY_LANGUAGE = stringPreferencesKey("language_tag")
         private val KEY_SCHEDULE = stringPreferencesKey("scheduled_scan_interval")
+        private val KEY_WIFI_ONLY = booleanPreferencesKey("scan_wifi_only")
         private val KEY_CLOUD_ENABLED = booleanPreferencesKey("cloud_lookup_enabled")
         private val KEY_CLOUD_CONSENT = booleanPreferencesKey("cloud_consent_accepted")
         private val KEY_SHOW_SYSTEM = booleanPreferencesKey("show_system_apps")

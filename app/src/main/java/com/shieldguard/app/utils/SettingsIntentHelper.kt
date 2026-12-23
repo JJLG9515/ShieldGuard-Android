@@ -21,6 +21,8 @@ object SettingsIntentHelper {
             "SECURITY_SETTINGS" -> Intent(Settings.ACTION_SECURITY_SETTINGS)
             "NOTIFICATION_LISTENER_SETTINGS" -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
             "VPN_SETTINGS" -> Intent(Settings.ACTION_VPN_SETTINGS)
+            "WIFI_SETTINGS" -> Intent(Settings.ACTION_WIFI_SETTINGS)
+            "WIRELESS_SETTINGS" -> Intent(Settings.ACTION_WIRELESS_SETTINGS)
             "MANAGE_OVERLAY_PERMISSION" -> Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 packageName?.let { Uri.fromParts("package", it, null) }

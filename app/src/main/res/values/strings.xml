@@ -35,4 +35,6 @@
 
     <string name="limitations_summary">ShieldGuard operates strictly within the Android app sandbox. It cannot remove system apps, silently uninstall apps, or guarantee detection of every threat.</string>
     <string name="cloud_lookup_consent">I consent to sending only the SHA-256 hash of selected files to VirusTotal using my own API key. APK contents are never uploaded.</string>
+    <string name="notif_channel_scans">ShieldGuard scan alerts</string>
+    <string name="notif_scan_complete_title">Scheduled scan completed</string>
 </resources>

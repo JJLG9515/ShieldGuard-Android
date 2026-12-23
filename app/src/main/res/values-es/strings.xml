@@ -35,4 +35,6 @@
 
     <string name="limitations_summary">ShieldGuard funciona estrictamente dentro del entorno aislado de Android. No puede eliminar apps del sistema, desinstalar en silencio ni garantizar detectar todas las amenazas.</string>
     <string name="cloud_lookup_consent">Acepto enviar únicamente el hash SHA-256 de archivos seleccionados a VirusTotal usando mi propia clave API. El contenido del APK nunca se sube.</string>
+    <string name="notif_channel_scans">Alertas de escaneo ShieldGuard</string>
+    <string name="notif_scan_complete_title">Escaneo programado completado</string>
 </resources>

@@ -100,4 +100,19 @@ class AppScannerEngineTest {
         val score = engine.calculateDeviceScore(exposedDevice, emptyList())
         assertTrue(score < 60)
     }
+
+    @Test
+    fun dualEngine_countsBehavioralAndStealthSeparately() {
+        val app = sampleApp(
+            packageName = "com.a.b.c",
+            installerSource = InstallerSource.UNKNOWN_SIDELOAD,
+            accessibility = true,
+            hasLauncherIcon = false,
+            dangerousPerms = listOf("android.permission.READ_SMS")
+        )
+        val result = engine.evaluateApp(app)
+        assertTrue(result.behavioralHits >= 1)
+        assertTrue(result.stealthHits >= 2)
+        assertTrue(result.isHiddenApp)
+    }
 }

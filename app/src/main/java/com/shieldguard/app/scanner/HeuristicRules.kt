@@ -1,6 +1,7 @@
 package com.shieldguard.app.scanner
 
 import com.shieldguard.app.domain.model.ConfidenceLevel
+import com.shieldguard.app.domain.model.DetectionEngine
 import com.shieldguard.app.domain.model.HeuristicFinding
 import com.shieldguard.app.domain.model.InstalledAppProfile
 import com.shieldguard.app.domain.model.InstallerSource
@@ -63,40 +64,43 @@ object HeuristicRules {
         val isUnknownSource = app.installerSource == InstallerSource.UNKNOWN_SIDELOAD ||
             app.installerSource == InstallerSource.LOCAL_APK_FILE
 
-        // SG-001: Sideloaded provenance
+        // Motor B: Origen externo
         if (isUnknownSource) {
             findings += HeuristicFinding(
                 ruleId = "SG-001",
-                title = "Installed outside verified app store",
+                title = "Instalada fuera de una tienda verificada",
                 description = app.installerPackage?.let {
-                    "Installed by $it rather than Google Play or an OEM store."
-                } ?: "No verified store installer metadata recorded.",
+                    "Instalada por $it en lugar de Google Play o una tienda oficial."
+                } ?: "No se registró un instalador de tienda verificado.",
                 weight = 20,
                 severity = RiskLevel.MEDIUM,
                 confidence = ConfidenceLevel.HIGH,
+                engine = DetectionEngine.ENGINE_B_STEALTH,
                 settingsAction = "MANAGE_UNKNOWN_APP_SOURCES"
             )
         }
 
-        // SG-002 / SG-003: High-risk capability combinations
+        // Motor A: Combinaciones de capacidades de alto riesgo
         if (app.hasAccessibilityService && app.hasOverlayPermission && app.hasDeviceAdmin) {
             findings += HeuristicFinding(
                 ruleId = "SG-002",
-                title = "Accessibility + Overlay + Device Admin combination",
-                description = "Triple capability set frequently seen in banking trojans and stalkerware.",
+                title = "Accesibilidad + Superposición + Admin",
+                description = "Triple combinación frecuente en troyanos bancarios y spyware.",
                 weight = 42,
                 severity = RiskLevel.HIGH,
                 confidence = ConfidenceLevel.HIGH,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "ACCESSIBILITY_SETTINGS"
             )
         } else if (app.hasAccessibilityService && app.hasOverlayPermission) {
             findings += HeuristicFinding(
                 ruleId = "SG-003",
-                title = "Accessibility paired with screen overlay",
-                description = "Can read screen content and render deceptive overlays simultaneously.",
+                title = "Accesibilidad junto con superposición",
+                description = "Puede leer la pantalla y mostrar ventanas engañosas al mismo tiempo.",
                 weight = 28,
                 severity = RiskLevel.HIGH,
                 confidence = ConfidenceLevel.MEDIUM,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "MANAGE_OVERLAY_PERMISSION"
             )
         }
@@ -104,11 +108,12 @@ object HeuristicRules {
         if (app.hasAccessibilityService && !app.isSystemApp) {
             findings += HeuristicFinding(
                 ruleId = "SG-004",
-                title = "Accessibility service enabled",
-                description = "Can observe on-screen text and perform UI actions. Verify you intentionally enabled it.",
+                title = "Servicio de Accesibilidad habilitado",
+                description = "Puede leer texto en pantalla y realizar gestos. Verifica que lo activaste intencionalmente.",
                 weight = 18,
                 severity = RiskLevel.MEDIUM,
                 confidence = ConfidenceLevel.HIGH,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "ACCESSIBILITY_SETTINGS"
             )
         }
@@ -116,11 +121,12 @@ object HeuristicRules {
         if (app.hasDeviceAdmin && !app.isSystemApp) {
             findings += HeuristicFinding(
                 ruleId = "SG-005",
-                title = "Device Administrator active",
-                description = "Prevents normal uninstallation until deactivated in security settings.",
+                title = "Administrador del dispositivo activo",
+                description = "Impide la desinstalación normal hasta desactivarlo en los ajustes de seguridad.",
                 weight = 18,
                 severity = RiskLevel.MEDIUM,
                 confidence = ConfidenceLevel.HIGH,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "SECURITY_SETTINGS"
             )
         }
@@ -128,11 +134,12 @@ object HeuristicRules {
         if (app.hasNotificationListener && !app.isSystemApp) {
             findings += HeuristicFinding(
                 ruleId = "SG-006",
-                title = "Notification Listener access granted",
-                description = "Can read incoming notification text including one-time passcodes (OTPs).",
+                title = "Acceso para leer notificaciones",
+                description = "Puede leer notificaciones entrantes, incluidos códigos de un solo uso (OTP).",
                 weight = 15,
                 severity = RiskLevel.MEDIUM,
                 confidence = ConfidenceLevel.HIGH,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "NOTIFICATION_LISTENER_SETTINGS"
             )
         }
@@ -140,11 +147,12 @@ object HeuristicRules {
         if (app.hasOverlayPermission && !app.isSystemApp) {
             findings += HeuristicFinding(
                 ruleId = "SG-007",
-                title = "Display over other apps enabled",
-                description = "Allows drawing UI above other apps.",
+                title = "Mostrar sobre otras apps activo",
+                description = "Permite dibujar pantallas encima de otras aplicaciones.",
                 weight = 12,
                 severity = RiskLevel.LOW,
                 confidence = ConfidenceLevel.MEDIUM,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "MANAGE_OVERLAY_PERMISSION"
             )
         }
@@ -152,36 +160,41 @@ object HeuristicRules {
         if (app.canInstallUnknownApps && !app.isSystemApp) {
             findings += HeuristicFinding(
                 ruleId = "SG-008",
-                title = "Can install unknown APKs",
-                description = "Can request installation of additional APK files outside verified stores.",
+                title = "Puede instalar APKs desconocidos (riesgo dropper)",
+                description = "Puede solicitar la instalación de otros APK fuera de tiendas verificadas.",
                 weight = 14,
                 severity = RiskLevel.MEDIUM,
                 confidence = ConfidenceLevel.MEDIUM,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "MANAGE_UNKNOWN_APP_SOURCES"
             )
         }
 
+        // Motor B: Icono oculto / sigilo
         val sensitiveCount = app.dangerousPermissions.count { it in HIGH_SENSITIVITY_PERMISSIONS }
         if (!app.hasLauncherIcon && !app.isSystemApp && (sensitiveCount > 0 || app.hasAccessibilityService)) {
             findings += HeuristicFinding(
                 ruleId = "SG-009",
-                title = "Hidden launcher icon with sensitive access",
-                description = "Non-system app has no launcher activity while holding sensitive privileges.",
+                title = "Icono oculto con acceso sensible",
+                description = "App externa sin icono en el inicio que mantiene privilegios sensibles.",
                 weight = 22,
                 severity = RiskLevel.HIGH,
                 confidence = ConfidenceLevel.MEDIUM,
+                engine = DetectionEngine.ENGINE_B_STEALTH,
                 settingsAction = "APPLICATION_DETAILS_SETTINGS"
             )
         }
 
+        // Motor B: Nombre de paquete ofuscado
         if (!app.isSystemApp && isObfuscatedPackageName(app.packageName)) {
             findings += HeuristicFinding(
                 ruleId = "SG-010",
-                title = "Obfuscated package identifier",
-                description = "Package name matches random/hex or short-token patterns.",
+                title = "Identificador de paquete ofuscado",
+                description = "El paquete coincide con patrones aleatorios, hexadecimales o demasiado cortos.",
                 weight = 16,
                 severity = RiskLevel.MEDIUM,
-                confidence = ConfidenceLevel.MEDIUM
+                confidence = ConfidenceLevel.MEDIUM,
+                engine = DetectionEngine.ENGINE_B_STEALTH
             )
         }
 
@@ -196,11 +209,23 @@ object HeuristicRules {
         if (hasSms && hasSurveillance && !app.isSystemApp) {
             findings += HeuristicFinding(
                 ruleId = "SG-011",
-                title = "SMS access combined with camera/mic/background location",
-                description = "Permission cluster warrants manual review if unexpected.",
+                title = "SMS combinado con cámara/micrófono/ubicación",
+                description = "Este grupo de permisos requiere revisión manual si no lo esperabas.",
                 weight = 24,
                 severity = RiskLevel.HIGH,
                 confidence = ConfidenceLevel.MEDIUM,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
+                settingsAction = "APPLICATION_DETAILS_SETTINGS"
+            )
+        } else if (sensitiveCount >= 3 && !app.isSystemApp) {
+            findings += HeuristicFinding(
+                ruleId = "SG-012",
+                title = "Cantidad elevada de permisos sensibles",
+                description = "Solicita $sensitiveCount permisos sensibles. Verifica que coincidan con su función.",
+                weight = 12,
+                severity = RiskLevel.MEDIUM,
+                confidence = ConfidenceLevel.LOW,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "APPLICATION_DETAILS_SETTINGS"
             )
         }
@@ -208,26 +233,28 @@ object HeuristicRules {
         if (app.usesCleartextTraffic && !app.isSystemApp) {
             findings += HeuristicFinding(
                 ruleId = "SG-013",
-                title = "Cleartext HTTP traffic allowed",
-                description = "App permits unencrypted HTTP requests in its manifest.",
+                title = "Tráfico HTTP sin cifrar permitido",
+                description = "La app permite conexiones HTTP sin cifrado en su manifiesto.",
                 weight = 8,
                 severity = RiskLevel.LOW,
-                confidence = ConfidenceLevel.HIGH
+                confidence = ConfidenceLevel.HIGH,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL
             )
         }
 
         if (app.hasVpnService && !app.isSystemApp) {
             findings += HeuristicFinding(
                 ruleId = "SG-014",
-                title = if (isUnknownSource) "Sideloaded VPN service" else "VPN service capability",
+                title = if (isUnknownSource) "Servicio VPN de origen externo" else "Capacidad de servicio VPN",
                 description = if (isUnknownSource) {
-                    "Unverified app can route device network traffic."
+                    "Una app no verificada puede enrutar todo el tráfico de red del dispositivo."
                 } else {
-                    "Expected for privacy VPNs or DNS filters; confirm you trust the provider."
+                    "Normal en VPNs de privacidad o filtros DNS; confirma que confías en el proveedor."
                 },
                 weight = if (isUnknownSource) 20 else 6,
                 severity = if (isUnknownSource) RiskLevel.HIGH else RiskLevel.LOW,
                 confidence = if (isUnknownSource) ConfidenceLevel.MEDIUM else ConfidenceLevel.LOW,
+                engine = DetectionEngine.ENGINE_A_BEHAVIORAL,
                 settingsAction = "VPN_SETTINGS"
             )
         }

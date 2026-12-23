@@ -8,6 +8,7 @@ import com.shieldguard.app.domain.repository.ScanRepository
 import com.shieldguard.app.scanner.ApkFileScanner
 import com.shieldguard.app.scanner.AppScannerEngine
 import com.shieldguard.app.scanner.DeviceSecurityInspector
+import com.shieldguard.app.scanner.LinkQrAnalyzer
 import com.shieldguard.app.security.QuarantineManager
 import com.shieldguard.app.security.RootIndicatorChecker
 import com.shieldguard.app.security.SecureKeyStore
@@ -24,6 +25,7 @@ class AppContainer(private val context: Context) {
     }
     val scannerEngine: AppScannerEngine by lazy { AppScannerEngine() }
     val apkFileScanner: ApkFileScanner by lazy { ApkFileScanner(context) }
+    val linkQrAnalyzer: LinkQrAnalyzer by lazy { LinkQrAnalyzer() }
     val virusTotalClient: VirusTotalHashClient by lazy { VirusTotalHashClient() }
     val scanRepository: ScanRepository by lazy {
         ScanRepositoryImpl(

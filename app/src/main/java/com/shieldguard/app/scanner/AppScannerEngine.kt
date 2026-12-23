@@ -2,6 +2,7 @@ package com.shieldguard.app.scanner
 
 import com.shieldguard.app.domain.model.AppRiskResult
 import com.shieldguard.app.domain.model.ConfidenceLevel
+import com.shieldguard.app.domain.model.DetectionEngine
 import com.shieldguard.app.domain.model.DeviceSecurityStatus
 import com.shieldguard.app.domain.model.HeuristicFinding
 import com.shieldguard.app.domain.model.InstalledAppProfile
@@ -57,6 +58,10 @@ class AppScannerEngine {
             }
         }
 
+        val behavioralHits = findings.count { it.engine == DetectionEngine.ENGINE_A_BEHAVIORAL }
+        val stealthHits = findings.count { it.engine == DetectionEngine.ENGINE_B_STEALTH }
+        val isHidden = !app.hasLauncherIcon && !app.isSystemApp
+
         return AppRiskResult(
             app = app,
             riskScore = score,
@@ -64,7 +69,10 @@ class AppScannerEngine {
             confidence = confidence,
             findings = findings,
             recommendedActions = actions,
-            isQuarantined = app.packageName in quarantinedPackages
+            isQuarantined = app.packageName in quarantinedPackages,
+            behavioralHits = behavioralHits,
+            stealthHits = stealthHits,
+            isHiddenApp = isHidden
         )
     }
 
