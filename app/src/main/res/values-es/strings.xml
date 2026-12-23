@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name">ShieldGuard</string>
+    <string name="nav_dashboard">Panel</string>
+    <string name="nav_scan">Escanear</string>
+    <string name="nav_results">Resultados</string>
+    <string name="nav_tools">Herramientas</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <string name="dashboard_title">Seguridad del Dispositivo</string>
+    <string name="security_score">Puntuación de Seguridad</string>
+    <string name="quick_scan">Escaneo Rápido</string>
+    <string name="full_scan">Escaneo Completo</string>
+    <string name="pick_apk">Escanear Archivo APK Local</string>
+
+    <string name="status_play_protect">Play Protect</string>
+    <string name="status_screen_lock">Bloqueo de Pantalla</string>
+    <string name="status_encryption">Cifrado</string>
+    <string name="status_unknown_sources">Fuentes Desconocidas</string>
+    <string name="status_dev_options">Opciones de Desarrollador</string>
+    <string name="status_adb">Depuración ADB</string>
+    <string name="status_root">Indicadores de Root</string>
+    <string name="status_os_patch">Parche de Seguridad</string>
+    <string name="status_dangerous_perms">Permisos Peligrosos</string>
+
+    <string name="risk_low">Riesgo bajo</string>
+    <string name="risk_medium">Riesgo medio</string>
+    <string name="risk_high">Riesgo alto</string>
+    <string name="quarantined_badge">En cuarentena</string>
+
+    <string name="action_quarantine">Poner Copia APK en Cuarentena</string>
+    <string name="action_uninstall_guide">Abrir Info de App para Desinstalar</string>
+    <string name="action_open_settings">Abrir Ajustes</string>
+    <string name="action_privacy">Privacidad y Permisos</string>
+    <string name="action_about">Acerca y Limitaciones</string>
+
+    <string name="limitations_summary">ShieldGuard funciona estrictamente dentro del entorno aislado de Android. No puede eliminar apps del sistema, desinstalar en silencio ni garantizar detectar todas las amenazas.</string>
+    <string name="cloud_lookup_consent">Acepto enviar únicamente el hash SHA-256 de archivos seleccionados a VirusTotal usando mi propia clave API. El contenido del APK nunca se sube.</string>
+</resources>

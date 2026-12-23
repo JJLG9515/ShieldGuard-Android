@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="shieldguard.db" />
+        <exclude domain="sharedpref" path="shieldguard_secure_keys.xml" />
+        <exclude domain="file" path="quarantine" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="shieldguard_secure_keys.xml" />
+        <exclude domain="file" path="quarantine" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="database" path="shieldguard.db" />
+    <exclude domain="sharedpref" path="shieldguard_secure_keys.xml" />
+    <exclude domain="file" path="quarantine" />
+</full-backup-content>

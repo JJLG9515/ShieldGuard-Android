@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name">ShieldGuard</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_results">Results</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="dashboard_title">Device Security</string>
+    <string name="security_score">Security Score</string>
+    <string name="quick_scan">Quick Scan</string>
+    <string name="full_scan">Full Scan</string>
+    <string name="pick_apk">Scan Local APK File</string>
+
+    <string name="status_play_protect">Play Protect</string>
+    <string name="status_screen_lock">Screen Lock</string>
+    <string name="status_encryption">Encryption</string>
+    <string name="status_unknown_sources">Unknown Sources</string>
+    <string name="status_dev_options">Developer Options</string>
+    <string name="status_adb">ADB Debugging</string>
+    <string name="status_root">Root Indicators</string>
+    <string name="status_os_patch">OS Security Patch</string>
+    <string name="status_dangerous_perms">Dangerous Permissions</string>
+
+    <string name="risk_low">Low risk</string>
+    <string name="risk_medium">Medium risk</string>
+    <string name="risk_high">High risk</string>
+    <string name="quarantined_badge">Quarantined</string>
+
+    <string name="action_quarantine">Quarantine APK Copy</string>
+    <string name="action_uninstall_guide">Open App Info to Uninstall</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="action_privacy">Privacy &amp; Permissions</string>
+    <string name="action_about">About &amp; Limitations</string>
+
+    <string name="limitations_summary">ShieldGuard operates strictly within Android's app sandbox. It cannot remove system apps, silently uninstall apps, or guarantee detection of every threat.</string>
+    <string name="cloud_lookup_consent">I consent to sending only the SHA-256 hash of selected files to VirusTotal using my own API key. APK contents are never uploaded.</string>
+</resources>

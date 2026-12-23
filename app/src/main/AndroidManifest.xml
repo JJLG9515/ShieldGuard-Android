@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        QUERY_ALL_PACKAGES (Android 11+ / API 30+):
+        Core security functionality: ShieldGuard MUST inspect installed packages to audit
+        permissions, installer sources, Accessibility/Device Admin flags, and risk heuristics.
+        Google Play requires a Permissions Declaration Form under the "Antivirus & Security"
+        core functionality exception. If distributing without Play approval, replace this with
+        narrow <queries> entries for specific intents/packages.
+    -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <!--
+        ACCESS_NETWORK_STATE:
+        Used solely to check active Wi-Fi/VPN/captive-portal transport metadata via
+        official ConnectivityManager APIs. Does NOT inspect or capture packet payloads.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+        INTERNET:
+        Disabled by default in app logic. Used ONLY if the user explicitly opts in to
+        hash-only VirusTotal lookups with their own API key. APK files and installed app
+        lists are NEVER uploaded.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--
+        POST_NOTIFICATIONS (Android 13+ / API 33+):
+        Optional runtime permission requested only when the user enables scheduled scan
+        alerts via WorkManager. Core scanning works completely without notifications.
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+        INTENTIONALLY NOT REQUESTED (Privacy & Play Store Compliance):
+        - NO MANAGE_EXTERNAL_STORAGE (APK inspection uses Storage Access Framework picker)
+        - NO REQUEST_DELETE_PACKAGES (Users uninstall via official App Info screen)
+        - NO REQUEST_INSTALL_PACKAGES (Never installs APKs)
+        - NO BIND_ACCESSIBILITY_SERVICE (Never abuses Accessibility APIs)
+        - NO READ_SMS / READ_CALL_LOG / READ_CONTACTS / CAMERA / RECORD_AUDIO / LOCATION
+    -->
+
+    <application
+        android:name=".ShieldGuardApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@android:drawable/ic_lock_lock"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ShieldGuard"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ShieldGuard">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
